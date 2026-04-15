@@ -1,0 +1,25 @@
+<!-- 自定义底部导航栏 -->
+<view class="tabbar-container">
+  <!-- 首页 -->
+  <view class="tabbar-item" bindtap="switchTab" data-path="/pages/index/index">
+    <view class="tabbar-icon">
+      <image src="/images/home.png" mode="aspectFit" style="width: 61rpx; height: 61rpx;" />
+    </view>
+    <text class="tabbar-text {{active === 0 ? 'active' : ''}}">首页</text>
+  </view>
+
+  <!-- 中间加号按钮 -->
+  <view class="tabbar-center" bindtap="createPlan">
+    <view class="add-button">
+      <text class="add-icon">+</text>
+    </view>
+  </view>
+
+  <!-- 我的 -->
+  <view class="tabbar-item" bindtap="switchTab" data-path="/pages/profile/profile">
+    <view class="tabbar-icon">
+      <image src="/images/user.png" mode="aspectFit" style="width: 61rpx; height: 61rpx;" />
+    </view>
+    <text class="tabbar-text {{active === 1 ? 'active' : ''}}">我的</text>
+  </view>
+</view>

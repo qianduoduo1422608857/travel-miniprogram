@@ -1,0 +1,85 @@
+/* 自定义底部导航栏样式 - 清新蓝白 v68 */
+.tabbar-container {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  box-shadow: 0 -4rpx 20rpx rgba(0, 0, 0, 0.05);
+  padding-top: 16rpx;
+  padding-bottom: calc(16rpx + constant(safe-area-inset-bottom));
+  padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
+  z-index: 9999;
+}
+
+.tabbar-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8rpx 0;
+}
+
+.tabbar-icon {
+  font-size: 61rpx;
+  margin-bottom: 0rpx;
+  margin-top: 10rpx;
+}
+
+/* 未选中：灰色文字 */
+.tabbar-text {
+  font-size: 22rpx;
+  color: #999999;
+}
+
+/* 选中：黑色文字 + 黄色背景 */
+.tabbar-text.active {
+  color: #333333;
+  font-weight: 600;
+  background: #F8D02D;
+  padding: 4rpx 16rpx;
+  border-radius: 20rpx;
+}
+
+/* 中间加号按钮 */
+.tabbar-center {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: -56rpx;
+}
+
+/* 加号按钮：黄色背景 + 阴影 */
+.add-button {
+  width: 120rpx;
+  height: 120rpx;
+  background: #F8D02D;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 24rpx rgba(248, 208, 45, 0.4);
+  padding: 0;
+  border: none;
+}
+
+.add-button::after {
+  border: none;
+}
+
+/* 加号：居中 + 白色 */
+.add-icon {
+  color: white;
+  font-size: 80rpx;
+  font-weight: 600;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: -4rpx;
+}

@@ -1,0 +1,149 @@
+/* 创建攻略页面样式 - 黄色主题 */
+.container {
+  min-height: 100vh;
+  background: #F8F9FA;
+  padding: 40rpx 32rpx;
+  padding-bottom: 160rpx;
+}
+
+.form {
+  background: white;
+  border-radius: 24rpx;
+  padding: 32rpx;
+  padding-bottom: 24rpx;
+  margin-bottom: 32rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.05);
+}
+
+.form-item {
+  margin-bottom: 32rpx;
+}
+
+.label {
+  display: block;
+  font-size: 28rpx;
+  color: #666;
+  margin-bottom: 16rpx;
+}
+
+.input {
+  width: 100%;
+  height: 80rpx;
+  background: #F8F9FA;
+  border-radius: 12rpx;
+  padding: 0 24rpx;
+  font-size: 30rpx;
+}
+
+.picker {
+  width: 100%;
+  height: 80rpx;
+  background: #F8F9FA;
+  border-radius: 12rpx;
+  padding: 0 24rpx;
+  display: flex;
+  align-items: center;
+  font-size: 30rpx;
+  color: #333;
+}
+
+.days {
+  display: flex;
+  gap: 16rpx;
+}
+
+.day {
+  flex: 1;
+  height: 64rpx;
+  background: #F8F9FA;
+  border-radius: 12rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  color: #666;
+  transition: all 0.3s;
+  border: none;
+}
+
+.day.active {
+  background: transparent;
+  border: 2rpx solid #F8D02D;
+  color: #333;
+  font-weight: 500;
+}
+
+.budget-options,
+.trip-type-options {
+  display: flex;
+  gap: 16rpx;
+}
+
+.budget-item,
+.trip-type-item {
+  flex: 1;
+  height: 64rpx;
+  background: #F8F9FA;
+  border-radius: 12rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  color: #666;
+  transition: all 0.3s;
+  border: none;
+}
+
+.budget-item.active,
+.trip-type-item.active {
+  background: transparent;
+  border: 2rpx solid #F8D02D;
+  color: #333;
+  font-weight: 500;
+}
+
+.btn {
+  width: 100%;
+  height: 96rpx;
+  background: #F8D02D;
+  border-radius: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 32rpx;
+  transition: all 0.3s;
+  font-size: 32rpx;
+  color: #333;
+  font-weight: 600;
+  border: 2rpx solid transparent;
+}
+
+.btn:active {
+  border-color: #999;
+  opacity: 0.9;
+}
+
+.btn::after {
+  border: none;
+}
+
+.btn-text {
+  font-size: 32rpx;
+  color: #333;
+  font-weight: 600;
+}
+
+.btn[disabled] {
+  opacity: 0.5;
+}
+
+.loading {
+  text-align: center;
+  color: #999;
+  font-size: 24rpx;
+}
+
+.loading text {
+  display: block;
+  margin-bottom: 8rpx;
+}

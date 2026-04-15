@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "我的待办",
+  "usingComponents": {
+    "custom-tab-bar": "/components/custom-tab-bar/index"
+  }
+}

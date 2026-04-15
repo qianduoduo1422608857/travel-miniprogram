@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "创建攻略",
+  "usingComponents": {
+    "custom-tab-bar": "/components/custom-tab-bar/index"
+  }
+}

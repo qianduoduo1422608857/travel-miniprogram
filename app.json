@@ -1,0 +1,32 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/create/create",
+    "pages/result/result",
+    "pages/history/history",
+    "pages/profile/profile",
+    "pages/todo/todo"
+  ],
+  "window": {
+    "navigationBarTitleText": "智能旅行攻略",
+    "navigationBarBackgroundColor": "#F8D02D",
+    "navigationBarTextStyle": "black"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#999",
+    "selectedColor": "#4A90E2",
+    "backgroundColor": "#ffffff",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的"
+      }
+    ]
+  },
+  "sitemapLocation": "sitemap.json"
+}

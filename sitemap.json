@@ -1,0 +1,7 @@
+{
+  "desc": "小程序搜索索引",
+  "rules": [{
+    "action": "allow",
+    "page": "*"
+  }]
+}

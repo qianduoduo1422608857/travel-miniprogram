@@ -1,0 +1,68 @@
+<!-- 创建攻略页面 -->
+<view class="container">
+  <view class="form">
+    <view class="form-item">
+      <text class="label">出发城市</text>
+      <input class="input" placeholder="如：北京" value="{{departure}}" bindinput="onDepartureInput" />
+    </view>
+
+    <view class="form-item">
+      <text class="label">目的城市</text>
+      <input class="input" placeholder="如：上海" value="{{destination}}" bindinput="onDestinationInput" />
+    </view>
+
+    <view class="form-item">
+      <text class="label">出发日期</text>
+      <picker class="picker" mode="date" value="{{date}}" bindchange="onDateChange">
+        <view>{{date || '请选择日期'}}</view>
+      </picker>
+    </view>
+
+    <view class="form-item">
+      <text class="label">行程天数</text>
+      <view class="days">
+        <view class="day {{days == 1 ? 'active' : ''}}" bindtap="selectDay" data-day="1">1天</view>
+        <view class="day {{days == 2 ? 'active' : ''}}" bindtap="selectDay" data-day="2">2天</view>
+        <view class="day {{days == 3 ? 'active' : ''}}" bindtap="selectDay" data-day="3">3天</view>
+        <view class="day {{days == 5 ? 'active' : ''}}" bindtap="selectDay" data-day="5">5天</view>
+        <view class="day {{days == 7 ? 'active' : ''}}" bindtap="selectDay" data-day="7">7天</view>
+      </view>
+    </view>
+
+    <view class="form-item">
+      <text class="label">预算等级</text>
+      <view class="budget-options">
+        <view class="budget-item {{budget === 'low' ? 'active' : ''}}" bindtap="selectBudget" data-budget="low">
+          <text>经济</text>
+        </view>
+        <view class="budget-item {{budget === 'medium' ? 'active' : ''}}" bindtap="selectBudget" data-budget="medium">
+          <text>舒适</text>
+        </view>
+        <view class="budget-item {{budget === 'high' ? 'active' : ''}}" bindtap="selectBudget" data-budget="high">
+          <text>豪华</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="form-item">
+      <text class="label">行程类型</text>
+      <view class="trip-type-options">
+        <view class="trip-type-item {{tripType === 'round-trip' ? 'active' : ''}}" bindtap="selectTripType" data-type="round-trip">
+          <text>往返</text>
+        </view>
+        <view class="trip-type-item {{tripType === 'one-way' ? 'active' : ''}}" bindtap="selectTripType" data-type="one-way">
+          <text>单程</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <button class="btn" bindtap="generatePlan" disabled="{{loading}}">{{loading ? '生成中...' : '生成攻略'}}</button>
+
+  <view wx:if="{{loading}}" class="loading">
+    <text>预计 1-2 分钟</text>
+  </view>
+</view>
+
+<!-- 底部导航栏 -->
+<custom-tab-bar active="{{2}}" />

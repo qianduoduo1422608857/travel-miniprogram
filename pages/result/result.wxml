@@ -1,0 +1,230 @@
+<!-- 结果页 - 简化版 -->
+<view class="container">
+  <!-- 标题区域 -->
+  <view class="header">
+    <text class="title">{{plan.plan.destination}} {{plan.plan.days}}日游攻略</text>
+    <text class="subtitle">{{plan.plan.departure}} {{plan.tripType === 'round-trip' ? '↔' : '→'}} {{plan.plan.destination}} | {{plan.overview.dateRange}} | 人均 ¥{{plan.totalBudget}}</text>
+  </view>
+
+  <!-- Tab 按钮区域 -->
+  <view class="tab-buttons">
+    <view class="tab-btn {{currentTab === 'overview' ? 'active' : ''}}" bindtap="switchTab" data-tab="overview">
+      <text>概览</text>
+    </view>
+    <view wx:for="{{plan.itinerary}}" wx:key="day" class="tab-btn {{currentTab === 'day' + item.day ? 'active' : ''}}" bindtap="switchTab" data-tab="day{{item.day}}">
+      <text>第{{item.day}}天</text>
+    </view>
+  </view>
+
+  <!-- 概览内容 -->
+  <view wx:if="{{currentTab === 'overview'}}">
+    <!-- 1. 天气预报 -->
+    <view class="section weather-section" wx:if="{{plan.weather}}">
+      <text class="section-title">💨 天气预报</text>
+      <view class="weather-current">
+        <view class="weather-main">
+          <view class="weather-temp-row">
+            <text class="weather-icon">{{plan.weather.current.icon}}</text>
+            <text class="weather-temp">{{plan.weather.current.temp}}°C</text>
+          </view>
+        </view>
+        <view class="weather-details">
+          <text class="weather-detail">💧 湿度 {{plan.weather.current.humidity}}%</text>
+          <text class="weather-detail">🌬️ 风速 {{plan.weather.current.wind}}km/h</text>
+        </view>
+      </view>
+      <view class="weather-forecast">
+        <view wx:for="{{plan.weather.forecast}}" wx:key="date" class="forecast-item">
+          <text class="forecast-icon">{{item.icon}}</text>
+          <text class="forecast-date">{{item.date}}</text>
+          <text class="forecast-temp">{{item.minTemp}}-{{item.maxTemp}}°C</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 2. 必去景点 -->
+    <view class="section" wx:if="{{plan.overview.mustVisitSpots.length > 0}}">
+      <text class="section-title">🏛️ 必去景点 (Top 3)</text>
+      <view class="spots-list">
+        <view wx:for="{{plan.overview.mustVisitSpots}}" wx:key="name" class="spot-card">
+          <view class="spot-info">
+            <text class="spot-name">{{item.name}}</text>
+            <text class="spot-rating" wx:if="{{item.rating}}">⭐ {{item.rating}}分</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 3. 景点地图 -->
+    <view class="section map-section" wx:if="{{mapMarkers.length > 0}}">
+      <text class="section-title">🗺️ 景点地图</text>
+      <map
+        id="travelMap"
+        class="travel-map"
+        longitude="{{mapCenter.longitude}}"
+        latitude="{{mapCenter.latitude}}"
+        scale="12"
+        markers="{{mapMarkers}}"
+        show-location="{{false}}"
+        bindmarkertap="onMarkerTap"
+      />
+      <view class="map-legend">
+        <text>📍 共 {{mapMarkers.length}} 个景点</text>
+      </view>
+    </view>
+
+    <!-- 4. 交通建议 -->
+    <view class="section" wx:if="{{plan.transport.trains.length > 0}}">
+      <text class="section-title">🚄 交通建议</text>
+
+      <!-- 去程 -->
+      <view class="transport-section" wx:if="{{plan.transport.trains.length > 0}}">
+        <view class="transport-label">去程</view>
+        <view class="train-cards">
+          <view wx:for="{{plan.transport.trains}}" wx:key="train" class="train-card">
+            <view class="train-header">
+              <text class="train-name">{{item.train}}</text>
+              <text class="train-type">{{item.type}}</text>
+            </view>
+            <view class="train-route">
+              <view class="train-departure">
+                <text class="train-station">{{item.departureStation || '出发站'}}</text>
+                <text class="train-time">{{item.departure || item.departureTime}}</text>
+              </view>
+              <view class="train-arrow">
+                <text>→</text>
+                <text class="train-duration">{{item.duration}}</text>
+              </view>
+              <view class="train-arrival">
+                <text class="train-station">{{item.arrivalStation || '到达站'}}</text>
+                <text class="train-time">{{item.arrival || item.arrivalTime}}</text>
+              </view>
+            </view>
+            <view class="train-footer">
+              <text class="train-price">¥{{item.price}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 返程 -->
+      <view class="transport-section" wx:if="{{plan.transport.returnTrains.length > 0}}">
+        <view class="transport-label">返程</view>
+        <view class="train-cards">
+          <view wx:for="{{plan.transport.returnTrains}}" wx:key="train" class="train-card">
+            <view class="train-header">
+              <text class="train-name">{{item.train}}</text>
+              <text class="train-type">{{item.type}}</text>
+            </view>
+            <view class="train-route">
+              <view class="train-departure">
+                <text class="train-station">{{item.departureStation || '出发站'}}</text>
+                <text class="train-time">{{item.departure || item.departureTime}}</text>
+              </view>
+              <view class="train-arrow">
+                <text>→</text>
+                <text class="train-duration">{{item.duration}}</text>
+              </view>
+              <view class="train-arrival">
+                <text class="train-station">{{item.arrivalStation || '到达站'}}</text>
+                <text class="train-time">{{item.arrival || item.arrivalTime}}</text>
+              </view>
+            </view>
+            <view class="train-footer">
+              <text class="train-price">¥{{item.price}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 5. 推荐酒店 -->
+    <view class="section hotels-section" wx:if="{{plan.hotels && plan.hotels.length > 0}}">
+      <text class="section-title">🏨 推荐酒店</text>
+      <view class="hotels-list">
+        <view wx:for="{{plan.hotels}}" wx:key="name" class="hotel-card">
+          <view class="hotel-info">
+            <text class="hotel-name">{{item.name}}</text>
+            <text class="hotel-rating">⭐ {{item.rating}}</text>
+          </view>
+          <text class="hotel-address">📍 {{item.address}}</text>
+          <text class="hotel-price">¥{{item.price}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 6. 预算明细 -->
+    <view class="section budget-section" wx:if="{{plan.budget.length > 0}}">
+      <text class="section-title">💰 预算明细</text>
+      <view class="budget-list">
+        <view class="budget-item" wx:for="{{plan.budget}}" wx:key="category">
+          <view class="budget-left">
+            <text class="budget-label">{{item.category}}</text>
+            <text class="budget-detail" wx:if="{{item.detail}}">{{item.detail}}</text>
+          </view>
+          <text class="budget-amount">¥{{item.cost}}</text>
+        </view>
+      </view>
+      <view class="budget-total">
+        <text class="budget-label">人均总计</text>
+        <text class="budget-amount">¥{{plan.totalBudget}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 第x天内容 -->
+  <view wx:for="{{plan.itinerary}}" wx:for-item="dayItem" wx:key="day">
+    <view wx:if="{{currentTab === 'day' + dayItem.day}}" class="day-section">
+      <!-- 时间轴 -->
+      <view class="timeline">
+        <view wx:for="{{dayItem.activities}}" wx:for-item="activity" wx:key="name" class="timeline-item">
+          <!-- 时间:只显示开始时间 -->
+          <view class="timeline-time">
+            <text>{{activity.timeStart || activity.time}}</text>
+          </view>
+          <view class="timeline-dot"></view>
+          <view class="timeline-content">
+            <!-- 类型标签 -->
+            <view class="activity-tag" wx:if="{{activity.type === '景点'}}">
+              <text>景点</text>
+            </view>
+            <view class="activity-tag food" wx:elif="{{activity.type === '午餐' || activity.type === '晚餐' || activity.type === '早餐'}}">
+              <text>美食</text>
+            </view>
+            <view class="activity-tag hotel" wx:else>
+              <text>酒店</text>
+            </view>
+
+            <!-- 活动名称 -->
+            <text class="activity-name">{{activity.name}}</text>
+
+            <!-- 地址 -->
+            <text class="activity-address" wx:if="{{activity.address}}">📍 {{activity.address}}</text>
+
+            <!-- 费用 -->
+            <text class="activity-cost" wx:if="{{activity.cost > 0}}">¥{{activity.cost}}</text>
+            <text class="activity-cost free" wx:elif="{{activity.cost === 0}}">免费</text>
+
+            <!-- 描述 -->
+            <text class="activity-desc" wx:if="{{activity.type === '景点' && activity.description}}">{{activity.description}}</text>
+
+            <!-- 到下一个景点的距离(新增) -->
+            <view class="activity-distance" wx:if="{{activity.nextDistance}}">
+              <text class="distance-text">{{activity.nextDistance.display}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部操作按钮 -->
+  <view class="bottom-actions">
+    <button class="btn-secondary" bindtap="copyPlan">复制</button>
+    <button class="btn-primary" bindtap="savePlan">保存</button>
+    <button class="btn-share" bindtap="sharePlan">分享</button>
+  </view>
+
+  <!-- 分享卡片Canvas（隐藏） -->
+  <canvas canvas-id="shareCanvas" class="share-canvas"></canvas>
+</view>

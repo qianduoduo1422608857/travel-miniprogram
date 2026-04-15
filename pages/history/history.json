@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "历史攻略",
+  "usingComponents": {
+    "custom-tab-bar": "/components/custom-tab-bar/index"
+  }
+}

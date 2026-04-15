@@ -1,0 +1,357 @@
+// 结果页逻辑
+Page({
+  data: {
+    plan: null,
+    loading: true,
+    currentTab: 'overview'
+  },
+
+  onLoad() {
+    const plan = wx.getStorageSync('currentPlan')
+    if (plan) {
+      const mapData = this.processMapData(plan)
+      this.setData({
+        plan: plan,
+        loading: false,
+        currentTab: 'overview',
+        mapMarkers: mapData.markers,
+        mapCenter: mapData.center
+ })
+      console.log('攻略数据:', plan)
+    } else {
+      console.error('结果页数据为空')
+      this.setData({ plan: null, loading: false })
+      wx.showToast({ title: '数据加载失败', icon: 'none' })
+    }
+  },
+
+  // Tab 切换
+  switchTab(e) {
+    const tab = e.currentTarget.dataset.tab
+    this.setData({ currentTab: tab })
+    console.log('切换到:', tab)
+  },
+
+  // 处理地图数据
+  processMapData(plan) {
+    const markers = []
+    let centerLng = 116.397470
+    let centerLat = 39.908823
+
+    if (plan.itinerary && plan.itinerary.length > 0) {
+      plan.itinerary.forEach(dayItem => {
+        if (dayItem.activities) {
+          dayItem.activities.forEach(activity => {
+            if (activity.type === '景点' && activity.latitude && activity.longitude) {
+              markers.push({
+                id: markers.length + 1,
+                latitude: activity.latitude,
+                longitude: activity.longitude,
+                title: activity.name,
+                width: 32,
+                height: 32,
+                callout: {
+                  content: activity.name,
+                  color: '#333',
+                  fontSize: 12,
+                  borderRadius: 8,
+                  bgColor: '#ffffff',
+                  padding: 8,
+                  display: 'ALWAYS'
+                }
+              })
+            }
+          })
+        }
+      })
+    }
+    if (markers.length > 0) {
+      const lngSum = markers.reduce((sum, m) => sum + m.longitude, 0)
+      const latSum = markers.reduce((sum, m) => sum + m.latitude, 0)
+      centerLng = lngSum / markers.length
+      centerLat = latSum / markers.length
+    }
+    return {
+      markers,
+      center: { longitude: centerLng, latitude: centerLat }
+    }
+  },
+
+  // 点击地图标记
+  onMarkerTap(e) {
+    const markerId = e.detail.markerId
+    const marker = this.data.mapMarkers.find(m => m.id === markerId)
+    if (marker) {
+      wx.showModal({
+        title: marker.title,
+        content: `经度: ${marker.longitude.toFixed(6)}\n纬度: {marker.latitude.toFixed(6)}`,
+        showCancel: false
+      })
+    }
+  },
+
+  // 地图区域变化
+  onRegionChange(e) {
+    console.log('地图区域变化:', e.type)
+  },
+
+  // 复制攻略
+  copyPlan() {
+    if (!this.data.plan) return
+    const plan = this.data.plan
+    let text = `【${plan.plan.destination} ${plan.plan.days}日游攻略】\n\n`
+    // 天气信息
+    if (plan.weather && plan.weather.current) {
+      text += `🌤️ 天气预报\n`
+      text += `当前: ${plan.weather.current.temp}℃ ${plan.weather.current.desc}\n`
+      text += `湿度: ${plan.weather.current.humidity}% 风速: ${plan.weather.current.wind}km/h\n\n`
+    }
+    // 行程安排
+    if (plan.itinerary && plan.itinerary.length > 0) {
+      text += `📅 详细行程\n`
+      plan.itinerary.forEach(dayItem => {
+        text += `\n第${dayItem.day}天:\n`
+        dayItem.activities.forEach(act => {
+          text += `  ${act.time} [${act.type}] ${act.name}\n`
+          if (act.address) text += `    📍 ${act.address}\n`
+        })
+      })
+    }
+    wx.setClipboardData({
+      data: text,
+      success: () => {
+        wx.showToast({ title: '已复制', icon: 'success' })
+      }
+    })
+  },
+
+  // 保存攻略
+  savePlan() {
+    if (!this.data.plan) return
+
+    // 提取景点名称列表
+    const attractions = this.extractAttractions()
+    // 保存到本地存储
+    const savedPlans = wx.getStorageSync('savedPlans') || []
+    const planToSave = {
+      ...this.data.plan,
+      plan: {
+        ...this.data.plan.plan,
+        attractions: attractions
+      },
+      savedAt: new Date().toISOString(),
+      id: Date.now()
+    }
+    // 检查是否已保存
+    const existingIndex = savedPlans.findIndex(p => 
+      p.plan.destination === planToSave.plan.destination && 
+      p.plan.days === planToSave.plan.days
+    )
+    if (existingIndex >= 0) {
+      // 更新已有攻略
+      savedPlans[existingIndex] = planToSave
+      // 更新待办(如果已存在)
+      this.updateTodo(planToSave)
+      // 弹窗询问是否跳转
+      wx.showModal({
+        title: '保存成功',
+        content: '是否跳转至待办?',
+        confirmText: '是',
+        cancelText: '否',
+        success: (res) => {
+          if (res.confirm) {
+            // 保存要展开的planId到全局
+            getApp().globalData.expandPlanId = `plan_${planToSave.plan.destination}_${planToSave.plan.days}_${planToSave.savedAt}`
+            // 跳转到待办页面
+            wx.switchTab({
+              url: '/pages/todo/todo'
+            })
+          } else {
+            wx.showToast({ title: '攻略已更新', icon: 'success' })
+          }
+        }
+      })
+    } else {
+      // 添加新攻略
+      savedPlans.unshift(planToSave)
+      // 自动生成待办
+      this.generateTodo(planToSave)
+      // 弹窗询问是否跳转
+      wx.showModal({
+        title: '保存成功',
+        content: '是否跳转至待办?',
+        confirmText: '是',
+        cancelText: '否',
+        success: (res) => {
+          if (res.confirm) {
+            // 保存要展开的planId到全局
+            getApp().globalData.expandPlanId = `plan_${planToSave.plan.destination}_${planToSave.plan.days}_${planToSave.savedAt}`
+            // 跳转到待办页面
+            wx.switchTab({
+              url: '/pages/todo/todo'
+            })
+          } else {
+            wx.showToast({ title: '保存成功', icon: 'success' })
+          }
+        }
+      })
+    }
+    wx.setStorageSync('savedPlans', savedPlans)
+    console.log('攻略已保存:', planToSave)
+  },
+
+  // 提取景点名称列表
+  extractAttractions() {
+    const attractions = []
+    if (this.data.plan && this.data.plan.itinerary) {
+      for (const day of this.data.plan.itinerary) {
+        for (const activity of day.activities || []) {
+          if (activity.type === '景点' && activity.name) {
+            attractions.push(activity.name)
+          }
+        }
+      }
+    }
+    // 最多显示5个景点,用灰色箭头连接
+    const displayAttractions = attractions.slice(0, 5)
+    return displayAttractions.join(' → ')
+  },
+
+  // 自动生成待办
+  generateTodo(plan) {
+    const planTodos = wx.getStorageSync('planTodos') || {}
+    const planId = `plan_${plan.plan.destination}_${plan.plan.days}_${Date.now()}`
+    
+    // 从行程中提取待办项
+    const days = []
+    if (plan.itinerary && plan.itinerary.length > 0) {
+      plan.itinerary.forEach((dayItem, index) => {
+        const items = []
+        if (dayItem.activities && dayItem.activities.length > 0) {
+          dayItem.activities.forEach((activity, actIndex) => {
+            items.push({
+              id: `act_${index}_${actIndex}`,
+              time: activity.time,
+              title: activity.name,
+              type: activity.type,
+              completed: false
+            })
+          })
+        }
+        if (items.length > 0) {
+          days.push({
+            day: dayItem.day || index + 1,
+            items
+          })
+        }
+      })
+    }
+    // 保存待办
+    planTodos[planId] = {
+      title: `${plan.plan.destination} ${plan.plan.days}日游`,
+      days,
+      createdAt: new Date().toISOString()
+    }
+    wx.setStorageSync('planTodos', planTodos)
+    console.log('待办已生成:', planId)
+  },
+
+  // 更新待办(更新标题等)
+  updateTodo(plan) {
+    const planTodos = wx.getStorageSync('planTodos') || {}
+    // 查找对应的待办
+    for (const planId in planTodos) {
+      const todo = planTodos[planId]
+      if (todo.title.includes(plan.plan.destination)) {
+        // 更新标题
+        todo.title = `${plan.plan.destination} ${plan.plan.days}日游`
+        break
+      }
+    }
+    wx.setStorageSync('planTodos', planTodos)
+  },
+
+  // 分享攻略
+  sharePlan() {
+    if (!this.data.plan) return
+    // 检查是否已保存
+    const savedPlans = wx.getStorageSync('savedPlans') || []
+    const isSaved = savedPlans.some(p => 
+      p.plan.destination === this.data.plan.plan.destination && 
+      p.plan.days === this.data.plan.plan.days
+    )
+
+    if (!isSaved) {
+      // 未保存，提示用户先保存
+      wx.showModal({
+        title: '提示',
+        content: '请先保存攻略后再分享',
+        confirmText: '保存',
+        cancelText: '取消',
+        success: (res) => {
+          if (res.confirm) {
+            // 用户点击"保存", 先保存再分享
+            this.savePlan()
+            // 延迟执行分享(等待保存完成)
+            setTimeout(() => {
+              this.doShare()
+            }, 500)
+          }
+        }
+      })
+      return
+    }
+    // 已保存,直接分享
+    this.doShare()
+  },
+
+  // 执行分享
+  doShare() {
+    const plan = this.data.plan
+    // 生成分享内容（简洁版)
+    const shareText = `【${plan.plan.destination}${plan.plan.days}日游】\n\n`
+    text += `📍 ${plan.plan.departure}→ ${plan.plan.destination}\n`
+    text += `📅 ${plan.overview.dateRange}\n`
+    text += `💰 ¥${plan.totalBudget}\n\n`
+    // 天气
+    if (plan.weather && plan.weather.current) {
+      text += `🌤️ ${plan.weather.current.temp}℃ ${plan.weather.current.desc}\n\n`
+    }
+    // 必去景点
+    if (plan.overview.mustVisitSpots && plan.overview.mustVisitSpots.length > 0) {
+      text += `🏛️ 必去:\n`
+      plan.overview.mustVisitSpots.slice(0, 3).forEach(spot => {
+        text += `  ${spot.name}\n`
+      })
+      text += '\n'
+    }
+    // 推荐交通
+    if (plan.transport && plan.transport.trains && plan.transport.trains.length > 0) {
+      const train = plan.transport.trains[0]
+      text += `🚄 ${train.train} ${train.departureTime}→ ${train.arrivalTime} ¥${train.price}\n\n`
+    }
+    // 推荐酒店
+    if (plan.hotels && plan.hotels.length > 0) {
+      text += `🏨 ${plan.hotels[0].name} ¥${plan.hotels[0].price}/晚\n\n`
+    text += `— AI智能旅行攻略`
+    
+    wx.setClipboardData({
+      data: shareText,
+      success: () => {
+        wx.showModal({
+          title: '分享成功',
+          content: '攻略内容已复制到剪贴板，请打开微信粘贴给好友！',
+          showCancel: false,
+          confirmText: '知道了'
+        })
+      }
+    })
+  },
+
+  // 返回首页
+  backToHome() {
+    wx.switchTab({
+      url: '/pages/index/index'
+    })
+  }
+})

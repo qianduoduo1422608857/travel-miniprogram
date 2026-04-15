@@ -1,0 +1,10 @@
+{
+  "navigationBarBackgroundColor": "#F8D02D",
+  "navigationBarTextStyle": "black",
+  "navigationBarTitleText": "旅行攻略",
+  "backgroundColor": "#F8D02D",
+  "backgroundTextStyle": "dark",
+  "usingComponents": {
+    "custom-tab-bar": "/components/custom-tab-bar/index"
+  }
+}

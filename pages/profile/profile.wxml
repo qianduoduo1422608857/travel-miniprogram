@@ -1,0 +1,69 @@
+<!-- 我的页面 -->
+<view class="profile-container">
+  <!-- 用户信息 -->
+  <view class="user-section">
+    <view class="avatar">
+      <image class="avatar-img" src="/assets/icons/user.png" mode="aspectFill"></image>
+    </view>
+    <view class="user-info">
+      <text class="username">旅行达人</text>
+      <text class="user-desc">已生成 {{historyCount}} 个攻略</text>
+    </view>
+  </view>
+
+  <!-- 统计卡片 -->
+  <view class="stats-card">
+    <view class="stat-item">
+      <text class="stat-value">{{stats.cities}}</text>
+      <text class="stat-label">去过城市</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <text class="stat-value">{{stats.days}}</text>
+      <text class="stat-label">旅行天数</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <text class="stat-value">{{stats.attractions}}</text>
+      <text class="stat-label">打卡景点</text>
+    </view>
+  </view>
+
+  <!-- 功能列表 -->
+  <view class="menu-section">
+    <view class="menu-item" bindtap="viewTodo">
+      <text class="menu-icon">📋</text>
+      <text class="menu-text">我的待办</text>
+      <view class="menu-badge" wx:if="{{todoStats.total > 0}}">
+        <text class="badge-text">{{todoStats.completed}}/{{todoStats.total}}</text>
+      </view>
+      <text class="menu-arrow">›</text>
+    </view>
+    
+    <view class="menu-item" bindtap="viewHistory">
+      <text class="menu-icon">📝</text>
+      <text class="menu-text">历史攻略</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    
+    <view class="menu-item" bindtap="clearCache">
+      <text class="menu-icon">🗑️</text>
+      <text class="menu-text">清除缓存</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    
+    <view class="menu-item" bindtap="aboutUs">
+      <text class="menu-icon">ℹ️</text>
+      <text class="menu-text">关于我们</text>
+      <text class="menu-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 版本信息 -->
+  <view class="version-info">
+    <text>智能旅行攻略 v1.0.0</text>
+  </view>
+  
+  <!-- 底部导航栏 -->
+  <custom-tab-bar active="1" />
+</view>

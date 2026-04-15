@@ -1,0 +1,67 @@
+<!-- 首页 -->
+<view class="container">
+  <!-- 轮播图 -->
+  <swiper class="banner-swiper" indicator-dots="{{true}}" autoplay="{{true}}" interval="{{3000}}" duration="{{500}}" circular="{{true}}">
+    <swiper-item>
+      <image class="banner-image" src="/assets/banners/banner1.jpg" mode="aspectFill" />
+    </swiper-item>
+    <swiper-item>
+      <image class="banner-image" src="/assets/banners/banner2.jpg" mode="aspectFill" />
+    </swiper-item>
+    <swiper-item>
+      <image class="banner-image" src="/assets/banners/banner3.jpg" mode="aspectFill" />
+    </swiper-item>
+    <swiper-item>
+      <image class="banner-image" src="/assets/banners/banner4.jpg" mode="aspectFill" />
+    </swiper-item>
+  </swiper>
+
+  <!-- 搜索和热门目的地卡片 -->
+  <view class="main-card">
+    <!-- 搜索框 -->
+    <view class="search-box" bindtap="goToCreate">
+      <text class="search-icon">🔍</text>
+      <text class="search-placeholder">搜索目的地</text>
+    </view>
+
+    <!-- 热门目的地 -->
+    <view class="hot-destinations">
+      <text class="section-title">📍 热门目的地</text>
+      <view class="destination-grid">
+        <view class="destination-card" bindtap="selectDestination" data-city="北京">
+          <text class="city-name">北京</text>
+          <text class="city-desc">故宫·长城</text>
+        </view>
+        <view class="destination-card" bindtap="selectDestination" data-city="上海">
+          <text class="city-name">上海</text>
+          <text class="city-desc">外滩·迪士尼</text>
+        </view>
+        <view class="destination-card" bindtap="selectDestination" data-city="杭州">
+          <text class="city-name">杭州</text>
+          <text class="city-desc">西湖·灵隐</text>
+        </view>
+        <view class="destination-card" bindtap="selectDestination" data-city="成都">
+          <text class="city-name">成都</text>
+          <text class="city-desc">熊猫·美食</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 精选攻略 -->
+  <view class="featured-plans" wx:if="{{savedPlans.length > 0}}">
+    <text class="section-title">💡 精选攻略</text>
+    <view class="plan-list">
+      <view class="plan-card" wx:for="{{savedPlans}}" wx:key="id" bindtap="viewPlan" data-plan="{{item}}">
+        <view class="plan-info">
+          <text class="plan-title">{{item.plan.destination}} {{item.plan.days}}日游</text>
+          <text class="plan-route" wx:if="{{item.plan.attractions}}">{{item.plan.attractions}}</text>
+        </view>
+        <image class="plan-arrow" src="/images/arrow-right.png" mode="aspectFit" />
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部导航栏 -->
+  <custom-tab-bar active="0" />
+</view>

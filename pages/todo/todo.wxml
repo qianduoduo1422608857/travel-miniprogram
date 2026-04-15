@@ -1,0 +1,66 @@
+<!-- 待办页面 -->
+<view class="container">
+  <!-- 总进度 -->
+  <view class="progress-section" wx:if="{{totalStats.total > 0}}">
+    <view class="progress-info">
+      <text class="progress-label">完成进度</text>
+      <text class="progress-count">{{totalStats.completed}}/{{totalStats.total}}</text>
+    </view>
+    <view class="progress-bar">
+      <view class="progress-fill" style="width: {{totalStats.percent}}%"></view>
+    </view>
+    <text class="progress-percent">{{totalStats.percent}}%</text>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{todoPlans.length === 0}}">
+    <text class="empty-icon">📝</text>
+    <text class="empty-text">暂无待办事项</text>
+    <text class="empty-tip">保存攻略后会自动生成待办清单</text>
+  </view>
+
+  <!-- 待办列表 -->
+  <view class="todo-list" wx:if="{{todoPlans.length > 0}}">
+    <view class="todo-plan" wx:for="{{todoPlans}}" wx:key="planId" wx:for-item="plan">
+      <!-- 攻略标题 -->
+      <view class="plan-header" bindtap="togglePlan" data-plan-id="{{plan.planId}}">
+        <view class="plan-info">
+          <text class="plan-title">{{plan.title}}</text>
+          <text class="plan-stats">完成 {{plan.completed}}/{{plan.total}}</text>
+        </view>
+        <view class="plan-progress">
+          <view class="mini-progress-bar">
+            <view class="mini-progress-fill" style="width: {{plan.percent}}%"></view>
+          </view>
+        </view>
+        <text class="expand-icon">{{plan.expanded ? '▼' : '▶'}}</text>
+      </view>
+
+      <!-- 待办项列表 -->
+      <view class="todo-items" wx:if="{{plan.expanded}}">
+        <view class="day-group" wx:for="{{plan.days}}" wx:key="day" wx:for-item="dayGroup">
+          <view class="day-header">
+            <text class="day-title">第{{dayGroup.day}}天</text>
+            <text class="day-count">{{dayGroup.completed}}/{{dayGroup.total}}</text>
+          </view>
+          
+          <view class="todo-item" wx:for="{{dayGroup.items}}" wx:key="id" wx:for-item="todo">
+            <view class="todo-checkbox" bindtap="toggleTodo" data-plan-id="{{plan.planId}}" data-todo-id="{{todo.id}}">
+              <view class="checkbox {{todo.completed ? 'checked' : ''}}">
+                <text class="check-icon" wx:if="{{todo.completed}}">✓</text>
+              </view>
+            </view>
+            <view class="todo-content">
+              <text class="todo-time">{{todo.time}}</text>
+              <text class="todo-title {{todo.completed ? 'completed' : ''}}">{{todo.title}}</text>
+              <text class="todo-type">{{todo.type}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- 底部导航栏 -->
+<custom-tab-bar active="{{1}}" />
